@@ -28,6 +28,13 @@ class Constants
     public const REPOSITORY_CONJUNCTION_AND = 'AND';
 
     /**
+     * Cache tag prefixes of post lists.
+     */
+    public const CACHE_TAG_PREFIX_CATEGORY_POSTS = 'tx_blog_category_posts_';
+    public const CACHE_TAG_PREFIX_TAG_POSTS = 'tx_blog_tag_posts_';
+    public const CACHE_TAG_PREFIX_AUTHOR_POSTS = 'tx_blog_author_posts_';
+
+    /**
      * Mapping is completly made up random numbers, up to ensure
      * we are not passing strings to the ContentObjectRenderer
      * when we are rendering fake content elements on blog pages.
