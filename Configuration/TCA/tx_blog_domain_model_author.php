@@ -243,6 +243,8 @@ return [
                 'MM_opposite_field' => 'authors',
                 'minitems' => 0,
                 'maxitems' => 99999,
+                // Posts are assigned on the post, see DataHandlerHook
+                'readOnly' => true,
             ],
             'l10n_mode' => 'exclude',
         ],

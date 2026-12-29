@@ -133,4 +133,54 @@ final class DataHandlerHookTest extends FunctionalTestCase
         self::assertEquals($updateRecord['crdate_month'], 5);
         self::assertEquals($updateRecord['crdate_year'], 2022);
     }
+
+    #[Test]
+    public function savingAnAuthorKeepsTheRelationsOfTranslatedPosts(): void
+    {
+        $this->importCSVDataSet(__DIR__ . '/Fixtures/BlogBasePages.csv');
+        $this->importCSVDataSet(__DIR__ . '/Fixtures/AuthorWithTranslatedPost.csv');
+        // The author form only offers default language posts, so it submits just those.
+        $data = [
+            'tx_blog_domain_model_author' => [
+                1 => [
+                    'name' => 'Max Mustermann',
+                    'posts' => '3',
+                ],
+            ],
+        ];
+
+        $dataHandler = GeneralUtility::makeInstance(DataHandler::class);
+        $dataHandler->start($data, []);
+        $dataHandler->process_datamap();
+
+        self::assertSame([3, 4], $this->getPostUidsOfAuthor(1));
+    }
+
+    #[Test]
+    public function copyingAnAuthorDoesNotAssignTheCopyToThePostsOfTheOriginal(): void
+    {
+        $this->importCSVDataSet(__DIR__ . '/Fixtures/BlogBasePages.csv');
+        $this->importCSVDataSet(__DIR__ . '/Fixtures/AuthorWithTranslatedPost.csv');
+
+        $dataHandler = GeneralUtility::makeInstance(DataHandler::class);
+        $dataHandler->start([], ['tx_blog_domain_model_author' => [1 => ['copy' => 2]]]);
+        $dataHandler->process_cmdmap();
+
+        $copyUid = (int)$dataHandler->copyMappingArray['tx_blog_domain_model_author'][1];
+        self::assertSame([], $this->getPostUidsOfAuthor($copyUid));
+        self::assertSame([3, 4], $this->getPostUidsOfAuthor(1));
+    }
+
+    /**
+     * @return list<int>
+     */
+    private function getPostUidsOfAuthor(int $authorUid): array
+    {
+        $postUids = $this->getConnectionPool()
+            ->getConnectionForTable('tx_blog_post_author_mm')
+            ->select(['uid_local'], 'tx_blog_post_author_mm', ['uid_foreign' => $authorUid], [], ['uid_local' => 'ASC'])
+            ->fetchFirstColumn();
+
+        return array_map('intval', $postUids);
+    }
 }

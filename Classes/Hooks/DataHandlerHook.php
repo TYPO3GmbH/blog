@@ -28,6 +28,19 @@ class DataHandlerHook
     private const TABLE_TAGS = 'tx_blog_domain_model_tag';
 
     /**
+     * Posts are assigned on the post. The author's list only holds default
+     * language posts, so writing it would drop the authors of translated posts.
+     *
+     * @param string|int $id
+     */
+    public function processDatamap_preProcessFieldArray(array &$incomingFieldArray, string $table, $id, DataHandler $dataHandler): void
+    {
+        if ($table === self::TABLE_AUTHORS) {
+            unset($incomingFieldArray['posts']);
+        }
+    }
+
+    /**
      * @param string|int $id
      */
     public function processDatamap_afterDatabaseOperations(string $status, string $table, $id, array $fieldValues, DataHandler $dataHandler): void
