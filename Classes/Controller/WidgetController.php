@@ -11,6 +11,7 @@ declare(strict_types = 1);
 namespace T3G\AgencyPack\Blog\Controller;
 
 use Psr\Http\Message\ResponseInterface;
+use T3G\AgencyPack\Blog\Constants;
 use T3G\AgencyPack\Blog\Domain\Model\Category;
 use T3G\AgencyPack\Blog\Domain\Repository\CategoryRepository;
 use T3G\AgencyPack\Blog\Domain\Repository\CommentRepository;
@@ -56,7 +57,10 @@ class WidgetController extends ActionController
         $this->view->assign('categories', $categories);
         $this->view->assign('currentCategory', $currentCategory);
         foreach ($categories as $category) {
-            $this->cacheService->addTagToPage($this->request, 'tx_blog_category_' . $category->getUid());
+            $this->cacheService->addTagsToPage($this->request, [
+                'tx_blog_category_' . $category->getUid(),
+                Constants::CACHE_TAG_PREFIX_CATEGORY_POSTS . $category->getUid(),
+            ]);
         }
         return $this->htmlResponse();
     }
@@ -95,7 +99,10 @@ class WidgetController extends ActionController
         }
         unset($tagReference);
         foreach ($tags as $tag) {
-            $this->cacheService->addTagToPage($this->request, 'tx_blog_tag_' . (int)$tag['uid']);
+            $this->cacheService->addTagsToPage($this->request, [
+                'tx_blog_tag_' . (int)$tag['uid'],
+                Constants::CACHE_TAG_PREFIX_TAG_POSTS . (int)$tag['uid'],
+            ]);
         }
         $this->view->assign('tags', $tags);
         $this->view->assign('currentTag', $currentTag);

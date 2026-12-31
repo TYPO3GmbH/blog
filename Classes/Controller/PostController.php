@@ -12,6 +12,7 @@ namespace T3G\AgencyPack\Blog\Controller;
 
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
+use T3G\AgencyPack\Blog\Constants;
 use T3G\AgencyPack\Blog\Domain\Model\Author;
 use T3G\AgencyPack\Blog\Domain\Model\Category;
 use T3G\AgencyPack\Blog\Domain\Model\Post;
@@ -143,6 +144,13 @@ class PostController extends ActionController
     {
         $repositoryDemand = $this->postRepositoryDemandFactory->createFromSettings($this->settings['demand'] ?? []);
 
+        foreach ($repositoryDemand->getCategories() as $category) {
+            $this->blogCacheService->addTagToPage($this->request, Constants::CACHE_TAG_PREFIX_CATEGORY_POSTS . $category->getUid());
+        }
+        foreach ($repositoryDemand->getTags() as $tag) {
+            $this->blogCacheService->addTagToPage($this->request, Constants::CACHE_TAG_PREFIX_TAG_POSTS . $tag->getUid());
+        }
+
         $this->view->assign('type', 'demand');
         $this->view->assign('demand', $repositoryDemand);
         $this->view->assign('posts', $this->postRepository->findByRepositoryDemand($repositoryDemand));
@@ -227,6 +235,7 @@ class PostController extends ActionController
             if ($this->request->getFormat() !== 'rss') {
                 $pagination = $this->getPagination($posts, $currentPage);
             }
+            $this->blogCacheService->addTagToPage($this->request, Constants::CACHE_TAG_PREFIX_CATEGORY_POSTS . $category->getUid());
             $this->view->assign('type', 'bycategory');
             $this->view->assign('posts', $posts);
             $this->view->assign('pagination', $pagination ?? null);
@@ -252,6 +261,7 @@ class PostController extends ActionController
             if ($this->request->getFormat() !== 'rss') {
                 $pagination = $this->getPagination($posts, $currentPage);
             }
+            $this->blogCacheService->addTagToPage($this->request, Constants::CACHE_TAG_PREFIX_AUTHOR_POSTS . $author->getUid());
             $this->view->assign('type', 'byauthor');
             $this->view->assign('posts', $posts);
             $this->view->assign('pagination', $pagination ?? null);
@@ -277,6 +287,7 @@ class PostController extends ActionController
             if ($this->request->getFormat() !== 'rss') {
                 $pagination = $this->getPagination($posts, $currentPage);
             }
+            $this->blogCacheService->addTagToPage($this->request, Constants::CACHE_TAG_PREFIX_TAG_POSTS . $tag->getUid());
             $this->view->assign('type', 'bytag');
             $this->view->assign('posts', $posts);
             $this->view->assign('pagination', $pagination ?? null);
