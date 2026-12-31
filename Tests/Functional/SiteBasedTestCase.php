@@ -20,6 +20,8 @@ abstract class SiteBasedTestCase extends FunctionalTestCase
     const BASE_URL = 'https://test.typo3.com/';
     const ROOT_UID = 1;
     const STORAGE_UID = 2;
+    protected const TEMPLATE_PAGE_UID = 9999;
+    private const SITE_IDENTIFIER = 'test';
 
     protected array $coreExtensionsToLoad = [
         'form',
@@ -32,11 +34,44 @@ abstract class SiteBasedTestCase extends FunctionalTestCase
 
     protected function createTestSite(): void
     {
+        $this->writeTestSite(['blog/standalone']);
+        $this->get(SiteWriter::class)->writeSettings(
+            self::SITE_IDENTIFIER,
+            [
+                'plugin' => [
+                    'tx_blog' => [
+                        'settings' => [
+                            'blogUid' => 1,
+                            'categoryUid' => 3,
+                            'tagUid' => 4,
+                            'authorUid' => 5,
+                            'archiveUid' => 6,
+                            'storagePid' => 2,
+                        ]
+                    ]
+                ]
+            ]
+        );
+    }
+
+    /**
+     * Site of an installation that configures the blog by TypoScript only,
+     * without the blog site sets and their site settings.
+     */
+    protected function createTestSiteWithoutBlogSiteSet(): void
+    {
+        $this->writeTestSite([]);
+    }
+
+    /**
+     * @param list<string> $siteSets
+     */
+    private function writeTestSite(array $siteSets): void
+    {
         $this->importCSVDataSet(__DIR__ . '/Fixtures/Site/pages.csv');
         $this->importCSVDataSet(__DIR__ . '/Fixtures/Site/sys_template.csv');
         $this->importCSVDataSet(__DIR__ . '/Fixtures/Site/tt_content.csv');
 
-        $identifier = 'test';
         $configuration = [
             'websiteTitle' => 'Simple Test Site',
             'rootPageId' => '1',
@@ -61,31 +96,11 @@ abstract class SiteBasedTestCase extends FunctionalTestCase
                     'resource' => 'EXT:blog/Configuration/Routes/Default.yaml'
                 ]
             ],
-            'dependencies' => [
-                'blog/standalone',
-            ],
+            'dependencies' => $siteSets,
         ];
 
-        GeneralUtility::rmdir($this->instancePath . '/typo3conf/sites/' . $identifier, true);
-        $siteWriter = $this->get(SiteWriter::class);
-        $siteWriter->write($identifier, $configuration);
-        $siteWriter->writeSettings(
-            $identifier,
-            [
-                'plugin' => [
-                    'tx_blog' => [
-                        'settings' => [
-                            'blogUid' => 1,
-                            'categoryUid' => 3,
-                            'tagUid' => 4,
-                            'authorUid' => 5,
-                            'archiveUid' => 6,
-                            'storagePid' => 2,
-                        ]
-                    ]
-                ]
-            ]
-        );
+        GeneralUtility::rmdir($this->instancePath . '/typo3conf/sites/' . self::SITE_IDENTIFIER, true);
+        $this->get(SiteWriter::class)->write(self::SITE_IDENTIFIER, $configuration);
     }
 
     protected function renderFluidTemplateInTestSite(string $template, array $instructions = []): string
@@ -98,23 +113,23 @@ abstract class SiteBasedTestCase extends FunctionalTestCase
             }
         }
 
-        (new ConnectionPool())->getConnectionForTable('pages')->delete('pages', ['uid' => 9999]);
+        (new ConnectionPool())->getConnectionForTable('pages')->delete('pages', ['uid' => self::TEMPLATE_PAGE_UID]);
         (new ConnectionPool())->getConnectionForTable('pages')->insert(
             'pages',
             [
-                'uid' => 9999,
+                'uid' => self::TEMPLATE_PAGE_UID,
                 'pid' => 1,
                 'doktype' => 1,
                 'title' => 'Template Test',
                 'slug' => '/template-test'
             ]
         );
-        (new ConnectionPool())->getConnectionForTable('sys_template')->delete('sys_template', ['uid' => 9999]);
+        (new ConnectionPool())->getConnectionForTable('sys_template')->delete('sys_template', ['uid' => self::TEMPLATE_PAGE_UID]);
         (new ConnectionPool())->getConnectionForTable('sys_template')->insert(
             'sys_template',
             [
-                'uid' => 9999,
-                'pid' => 9999,
+                'uid' => self::TEMPLATE_PAGE_UID,
+                'pid' => self::TEMPLATE_PAGE_UID,
                 'config' => implode("\n", [
                     'page >',
                     'page = PAGE',
