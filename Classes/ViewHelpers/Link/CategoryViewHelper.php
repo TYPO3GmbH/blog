@@ -60,9 +60,6 @@ class CategoryViewHelper extends AbstractTagBasedViewHelper
                 ?->getChildByName('categoryUid')
                 ?->getValue() ?? 0);
         }
-        $arguments = [
-            'category' => $category->getUid(),
-        ];
         $uriBuilder = GeneralUtility::makeInstance(UriBuilder::class);
         $uriBuilder->reset()
             ->setRequest($request)

@@ -83,7 +83,6 @@ class AuthorViewHelper extends AbstractTagBasedViewHelper
                 ?->getChildByName('authorUid')
                 ?->getValue() ?? 0);
         }
-        $uriBuilder = $this->getUriBuilder($pageUid, [], $rssFormat);
         $arguments = [
             'author' => $author->getUid(),
         ];
