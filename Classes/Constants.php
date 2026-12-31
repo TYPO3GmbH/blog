@@ -35,6 +35,15 @@ class Constants
     public const CACHE_TAG_PREFIX_AUTHOR_POSTS = 'tx_blog_author_posts_';
 
     /**
+     * Cache tag prefixes of single records.
+     */
+    public const CACHE_TAG_PREFIX_AUTHOR = 'tx_blog_author_';
+    public const CACHE_TAG_PREFIX_CATEGORY = 'tx_blog_category_';
+    public const CACHE_TAG_PREFIX_COMMENT = 'tx_blog_comment_';
+    public const CACHE_TAG_PREFIX_POST = 'tx_blog_post_';
+    public const CACHE_TAG_PREFIX_TAG = 'tx_blog_tag_';
+
+    /**
      * Mapping is completly made up random numbers, up to ensure
      * we are not passing strings to the ContentObjectRenderer
      * when we are rendering fake content elements on blog pages.

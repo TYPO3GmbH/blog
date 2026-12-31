@@ -58,7 +58,7 @@ class WidgetController extends ActionController
         $this->view->assign('currentCategory', $currentCategory);
         foreach ($categories as $category) {
             $this->cacheService->addTagsToPage($this->request, [
-                'tx_blog_category_' . $category->getUid(),
+                Constants::CACHE_TAG_PREFIX_CATEGORY . $category->getUid(),
                 Constants::CACHE_TAG_PREFIX_CATEGORY_POSTS . $category->getUid(),
             ]);
         }
@@ -100,7 +100,7 @@ class WidgetController extends ActionController
         unset($tagReference);
         foreach ($tags as $tag) {
             $this->cacheService->addTagsToPage($this->request, [
-                'tx_blog_tag_' . (int)$tag['uid'],
+                Constants::CACHE_TAG_PREFIX_TAG . (int)$tag['uid'],
                 Constants::CACHE_TAG_PREFIX_TAG_POSTS . (int)$tag['uid'],
             ]);
         }
@@ -131,7 +131,7 @@ class WidgetController extends ActionController
         $comments = $this->commentRepository->findActiveComments($limit, $blogSetup);
         $this->view->assign('comments', $comments);
         foreach ($comments as $comment) {
-            $this->cacheService->addTagToPage($this->request, 'tx_blog_comment_' . $comment->getUid());
+            $this->cacheService->addTagToPage($this->request, Constants::CACHE_TAG_PREFIX_COMMENT . $comment->getUid());
         }
         return $this->htmlResponse();
     }
