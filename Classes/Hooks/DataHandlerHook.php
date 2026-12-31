@@ -98,23 +98,23 @@ class DataHandlerHook
         switch ($table) {
             case self::TABLE_PAGES:
                 GeneralUtility::makeInstance(CacheService::class)
-                    ->flushCacheByTag('tx_blog_post_' . $id);
+                    ->flushCacheByTag(Constants::CACHE_TAG_PREFIX_POST . $id);
                 break;
             case self::TABLE_CATEGORIES:
                 GeneralUtility::makeInstance(CacheService::class)
-                    ->flushCacheByTags(['tx_blog_category_' . $id, Constants::CACHE_TAG_PREFIX_CATEGORY_POSTS . $id]);
+                    ->flushCacheByTags([Constants::CACHE_TAG_PREFIX_CATEGORY . $id, Constants::CACHE_TAG_PREFIX_CATEGORY_POSTS . $id]);
                 break;
             case self::TABLE_AUTHORS:
                 GeneralUtility::makeInstance(CacheService::class)
-                    ->flushCacheByTags(['tx_blog_author_' . $id, Constants::CACHE_TAG_PREFIX_AUTHOR_POSTS . $id]);
+                    ->flushCacheByTags([Constants::CACHE_TAG_PREFIX_AUTHOR . $id, Constants::CACHE_TAG_PREFIX_AUTHOR_POSTS . $id]);
                 break;
             case self::TABLE_COMMENTS:
                 GeneralUtility::makeInstance(CacheService::class)
-                    ->flushCacheByTag('tx_blog_comment_' . $id);
+                    ->flushCacheByTag(Constants::CACHE_TAG_PREFIX_COMMENT . $id);
                 break;
             case self::TABLE_TAGS:
                 GeneralUtility::makeInstance(CacheService::class)
-                    ->flushCacheByTag('tx_blog_tag_' . $id);
+                    ->flushCacheByTag(Constants::CACHE_TAG_PREFIX_TAG . $id);
                 break;
             default:
         }

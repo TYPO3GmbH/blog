@@ -11,6 +11,7 @@ declare(strict_types = 1);
 namespace T3G\AgencyPack\Blog\Service;
 
 use Psr\Http\Message\ServerRequestInterface;
+use T3G\AgencyPack\Blog\Constants;
 use T3G\AgencyPack\Blog\Domain\Model\Post;
 use TYPO3\CMS\Core\Cache\CacheManager;
 use TYPO3\CMS\Core\Cache\CacheTag;
@@ -31,19 +32,19 @@ class CacheService
     {
         $settings = $this->getSettings();
 
-        $this->addTagToPage($request, 'tx_blog_post_' . $post->getUid());
+        $this->addTagToPage($request, Constants::CACHE_TAG_PREFIX_POST . $post->getUid());
         foreach ($post->getAuthors() as $author) {
-            $this->addTagToPage($request, 'tx_blog_author_' . $author->getUid());
+            $this->addTagToPage($request, Constants::CACHE_TAG_PREFIX_AUTHOR . $author->getUid());
         }
         foreach ($post->getCategories() as $category) {
-            $this->addTagToPage($request, 'tx_blog_category_' . $category->getUid());
+            $this->addTagToPage($request, Constants::CACHE_TAG_PREFIX_CATEGORY . $category->getUid());
         }
         foreach ($post->getTags() as $tag) {
-            $this->addTagToPage($request, 'tx_blog_tag_' . $tag->getUid());
+            $this->addTagToPage($request, Constants::CACHE_TAG_PREFIX_TAG . $tag->getUid());
         }
         if (isset($settings['comments']['active']) && $settings['comments']['active']) {
             foreach ($post->getActiveComments() as $comment) {
-                $this->addTagToPage($request, 'tx_blog_comment_' . $comment->getUid());
+                $this->addTagToPage($request, Constants::CACHE_TAG_PREFIX_COMMENT . $comment->getUid());
             }
         }
     }

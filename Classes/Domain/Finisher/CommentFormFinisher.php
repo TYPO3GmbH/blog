@@ -10,6 +10,7 @@ declare(strict_types = 1);
 
 namespace T3G\AgencyPack\Blog\Domain\Finisher;
 
+use T3G\AgencyPack\Blog\Constants;
 use T3G\AgencyPack\Blog\Domain\Model\Comment;
 use T3G\AgencyPack\Blog\Domain\Repository\PostRepository;
 use T3G\AgencyPack\Blog\Notification\CommentAddedNotification;
@@ -99,7 +100,7 @@ class CommentFormFinisher extends AbstractFinisher
                         'post' => $post,
                     ])
                 );
-            $cacheService->flushCacheByTag('tx_blog_post_' . $post->getUid());
+            $cacheService->flushCacheByTag(Constants::CACHE_TAG_PREFIX_POST . $post->getUid());
         }
 
         return null;

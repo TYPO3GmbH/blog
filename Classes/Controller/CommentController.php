@@ -11,6 +11,7 @@ declare(strict_types = 1);
 namespace T3G\AgencyPack\Blog\Controller;
 
 use Psr\Http\Message\ResponseInterface;
+use T3G\AgencyPack\Blog\Constants;
 use T3G\AgencyPack\Blog\Domain\Model\Post;
 use T3G\AgencyPack\Blog\Domain\Repository\PostRepository;
 use T3G\AgencyPack\Blog\Service\CacheService;
@@ -48,7 +49,7 @@ class CommentController extends ActionController
         if ($post instanceof Post) {
             $comments = $this->commentService->getCommentsByPost($post);
             foreach ($comments as $comment) {
-                $this->cacheService->addTagToPage($this->request, 'tx_blog_comment_' . $comment->getUid());
+                $this->cacheService->addTagToPage($this->request, Constants::CACHE_TAG_PREFIX_COMMENT . $comment->getUid());
             }
             $this->view->assign('comments', $comments);
             $this->view->assign('post', $post);
